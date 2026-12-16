@@ -8,14 +8,9 @@ File(rootDir, "lib").eachDir { include("lib:${it.name}") }
 // Load all modules under /lib-multisrc
 File(rootDir, "lib-multisrc").eachDir { include("lib-multisrc:${it.name}") }
 
-if (System.getenv("CI") != "true") {
-    // Local development (full project build)
-
-    /**
-     * Add or remove modules to load as needed for local development here.
-     */
+if (System.getenv("CI_CHUNK_SIZE").isNullOrBlank()) {
+    // Load all individual extensions (local & single-runner GitHub Actions)
     loadAllIndividualExtensions()
-    // loadIndividualExtension("all", "jellyfin")
 } else {
     // Running in CI (GitHub Actions)
 
