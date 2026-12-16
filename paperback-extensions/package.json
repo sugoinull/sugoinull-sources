@@ -1,0 +1,16 @@
+{
+  "name": "sugoinull-paperback-extensions",
+  "version": "1.0.0",
+  "description": "Repositório independente de extensões Paperback para iOS (SugoiNull / Argon).",
+  "private": true,
+  "scripts": {
+    "bundle": "paperback bundle",
+    "serve": "paperback serve",
+    "deploy": "./deploy.sh"
+  },
+  "devDependencies": {
+    "@paperback/toolchain": "0.8.7",
+    "@paperback/types": "0.8.7",
+    "typescript": "^4.9.5"
+  }
+}

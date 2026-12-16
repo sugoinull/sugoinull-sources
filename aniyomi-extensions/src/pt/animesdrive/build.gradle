@@ -1,0 +1,14 @@
+ext {
+    extName = 'AnimesDrive - SugoiNull'
+    extClass = '.AnimesDrive'
+    themePkg = 'dooplay'
+    baseUrl = 'https://animesdrive.cloud'
+    overrideVersionCode = 3
+}
+
+apply from: "$rootDir/common.gradle"
+
+dependencies {
+    implementation(project(':lib:blogger-extractor'))
+    implementation(project(':lib:cloudflare-interceptor'))
+}

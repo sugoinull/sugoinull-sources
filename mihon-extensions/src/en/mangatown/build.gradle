@@ -1,0 +1,8 @@
+ext {
+    extName = 'MangaTown - SugoiNull'
+    extClass = '.MangaTown'
+    extVersionCode = 1
+    isNsfw = false
+}
+
+apply from: "$rootDir/common.gradle"

@@ -1,0 +1,261 @@
+name: Build Extensions & Publish GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'aniyomi-extensions/**'
+      - 'mihon-extensions/**'
+      - 'paperback-extensions/**'
+      - 'scripts/**'
+      - '.github/workflows/build-and-publish.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: sugoinull-build-publish
+  cancel-in-progress: false
+
+env:
+  EXPECTED_SHA256: fcc1deddc40bb5bb19ccb6983d167a2e37c4e3790361286d0464d3c5ce475cd7
+
+jobs:
+  build-android-anime:
+    name: Build & Sign Aniyomi (Anime) APKs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-home-cache-cleanup: true
+
+      - name: Decode signing keystore
+        run: |
+          printf '%s' "$SIGNING_KEY_BASE64" | base64 -d > aniyomi-extensions/signingkey.jks
+        env:
+          SIGNING_KEY_BASE64: ${{ secrets.SIGNING_KEY_BASE64 }}
+
+      - name: Assemble signed Aniyomi release APKs
+        working-directory: aniyomi-extensions
+        env:
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          chmod +x ./gradlew
+          ./gradlew \
+            :src:pt:animefire:assembleRelease \
+            :src:pt:aniturept:assembleRelease \
+            :src:pt:animesdrive:assembleRelease \
+            :src:pt:otakulogia:assembleRelease \
+            :src:all:hstream:assembleRelease \
+            --no-daemon
+
+      - name: Verify signatures & collect APKs
+        run: |
+          set -euo pipefail
+          APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)
+          mkdir -p out-anime-apks
+          for apk in aniyomi-extensions/src/*/*/build/outputs/apk/release/*-release.apk; do
+            echo "Verifying $apk"
+            CERT=$("$APKSIGNER" verify --print-certs "$apk" | grep "SHA-256 digest" | head -n 1)
+            echo "  $CERT"
+            echo "$CERT" | grep -q "$EXPECTED_SHA256"
+            cp "$apk" out-anime-apks/
+          done
+          rm -f aniyomi-extensions/signingkey.jks
+          ls -la out-anime-apks/
+
+      - name: Upload signed anime APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: anime-apks
+          path: out-anime-apks/*.apk
+          if-no-files-found: error
+
+  build-android-manga:
+    name: Build & Sign Mihon/Tachiyomi (Manga) APKs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-home-cache-cleanup: true
+
+      - name: Decode signing keystore
+        run: |
+          printf '%s' "$SIGNING_KEY_BASE64" | base64 -d > mihon-extensions/signingkey.jks
+        env:
+          SIGNING_KEY_BASE64: ${{ secrets.SIGNING_KEY_BASE64 }}
+
+      - name: Assemble signed Mihon/Tachiyomi release APKs
+        working-directory: mihon-extensions
+        env:
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          chmod +x ./gradlew
+          ./gradlew \
+            :src:en:fanfox:assembleRelease \
+            :src:en:manganato:assembleRelease \
+            :src:en:mangatown:assembleRelease \
+            --no-daemon
+
+      - name: Verify signatures & collect APKs
+        run: |
+          set -euo pipefail
+          APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)
+          mkdir -p out-manga-apks
+          for apk in mihon-extensions/src/*/*/build/outputs/apk/release/*-release.apk; do
+            echo "Verifying $apk"
+            CERT=$("$APKSIGNER" verify --print-certs "$apk" | grep "SHA-256 digest" | head -n 1)
+            echo "  $CERT"
+            echo "$CERT" | grep -q "$EXPECTED_SHA256"
+            cp "$apk" out-manga-apks/
+          done
+          rm -f mihon-extensions/signingkey.jks
+          ls -la out-manga-apks/
+
+      - name: Upload signed manga APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: manga-apks
+          path: out-manga-apks/*.apk
+          if-no-files-found: error
+
+  build-paperback-ios:
+    name: Build Paperback iOS 0.8 Bundles
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies & bundle Paperback extensions
+        working-directory: paperback-extensions
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund
+          GITHUB_REPOSITORY="sugoinull/sugoinull.github.io" npx paperback bundle
+
+          mkdir -p bundles/sources
+          for src_dir in bundles/*/; do
+            bname="$(basename "$src_dir")"
+            if [ "$bname" != "sources" ]; then
+              if [ -f "$src_dir/source.js" ]; then
+                cp -f "$src_dir/source.js" "$src_dir/index.js"
+              fi
+              if [ -f "$src_dir/includes/icon.png" ]; then
+                cp -f "$src_dir/includes/icon.png" "$src_dir/icon.png"
+                mkdir -p "$src_dir/static"
+                cp -f "$src_dir/includes/icon.png" "$src_dir/static/icon.png"
+              fi
+              mkdir -p "bundles/sources/$bname"
+              rsync -a "$src_dir" "bundles/sources/$bname/"
+            fi
+          done
+          jq -r '.sources[] | "\(.id) v\(.version) - \(.name)"' bundles/versioning.json
+
+      - name: Upload Paperback bundles
+        uses: actions/upload-artifact@v4
+        with:
+          name: paperback-bundles
+          path: paperback-extensions/bundles/
+          if-no-files-found: error
+
+  publish-pages:
+    name: Publish to GitHub Pages & Mirror Repo
+    needs: [build-android-anime, build-android-manga, build-paperback-ios]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout sources (for update-catalog script)
+        uses: actions/checkout@v4
+        with:
+          path: sources
+
+      - name: Download signed anime APKs
+        uses: actions/download-artifact@v4
+        with:
+          name: anime-apks
+          path: artifacts/apks
+
+      - name: Download signed manga APKs
+        uses: actions/download-artifact@v4
+        with:
+          name: manga-apks
+          path: artifacts/apks
+
+      - name: Download Paperback bundles
+        uses: actions/download-artifact@v4
+        with:
+          name: paperback-bundles
+          path: artifacts/paperback
+
+      - name: Checkout sugoinull.github.io (GitHub Pages)
+        uses: actions/checkout@v4
+        with:
+          repository: sugoinull/sugoinull.github.io
+          ref: main
+          ssh-key: ${{ secrets.DEPLOY_KEY_GITHUB_IO }}
+          path: dist-ghio
+
+      - name: Checkout sugoinull-repo (Mirror)
+        uses: actions/checkout@v4
+        with:
+          repository: sugoinull/sugoinull-repo
+          ref: main
+          ssh-key: ${{ secrets.DEPLOY_KEY_REPO }}
+          path: dist-repo
+
+      - name: Update catalog & sync Paperback bundles on both distribution repos
+        run: |
+          set -euo pipefail
+          for target in dist-ghio dist-repo; do
+            echo "=== Updating $target ==="
+            mkdir -p "$target/icon" "$target/paperback"
+            cp -f sources/assets/default.png "$target/icon/default.png"
+            cp -f sources/assets/index.html "$target/index.html"
+            python3 sources/scripts/update-catalog.py \
+              --repo-dir "$target" \
+              --apks-dir artifacts/apks
+            rsync -a --delete artifacts/paperback/ "$target/paperback/"
+          done
+
+      - name: Commit & push to sugoinull.github.io and sugoinull-repo
+        run: |
+          set -euo pipefail
+          for target in dist-ghio dist-repo; do
+            cd "$GITHUB_WORKSPACE/$target"
+            git config user.name "sugoinull"
+            git config user.email "275302645+sugoinull@users.noreply.github.com"
+            git add -A
+            if ! git diff --cached --quiet; then
+              git commit -m "chore(ci): update signed Android APKs and Paperback iOS bundles"
+              git push origin main
+              echo "Pushed updates to $target"
+            else
+              echo "No changes to publish in $target"
+            fi
+          done

@@ -1,0 +1,13 @@
+ext {
+    extName = 'Anime Fire - SugoiNull'
+    extClass = '.AnimeFire'
+    extVersionCode = 10
+    baseUrl = 'https://animefire.one'
+    overrideVersionCode = 0
+}
+
+apply from: "$rootDir/common.gradle"
+
+dependencies {
+    implementation(project(':lib:playlist-utils'))
+}

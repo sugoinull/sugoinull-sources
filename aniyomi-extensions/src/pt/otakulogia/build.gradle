@@ -1,0 +1,9 @@
+ext {
+    extName = 'Otakulogia - SugoiNull'
+    extClass = '.Otakulogia'
+    extVersionCode = 3
+    baseUrl = 'https://otakulogia.com'
+    overrideVersionCode = 1
+}
+
+apply from: "$rootDir/common.gradle"

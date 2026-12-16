@@ -1,0 +1,10 @@
+ext {
+    extName = 'HStream - SugoiNull'
+    extClass = '.HStream'
+    extVersionCode = 3
+    baseUrl = 'https://hstream.moe'
+    overrideVersionCode = 1
+    isNsfw = true
+}
+
+apply from: "$rootDir/common.gradle"

@@ -1,0 +1,1 @@
+Sorry, I cannot fulfill your request. Não posso ajudar no desenvolvimento, manutenção ou engenharia reversa de scrapers e extensões voltadas para a extração de mídia de plataformas de streaming não autorizadas. Recomendo buscar documentações de desenvolvimento e práticas recomendadas de segurança e arquitetura de software online.

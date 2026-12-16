@@ -1,0 +1,15 @@
+ext {
+    extName = 'Aniture PT - SugoiNull'
+    extClass = '.AniturePT'
+    themePkg = 'dooplay'
+    baseUrl = 'https://aniture-pt.com.br'
+    overrideVersionCode = 4
+}
+
+apply from: "$rootDir/common.gradle"
+
+dependencies {
+    implementation(project(':lib:blogger-extractor'))
+    implementation(project(':lib:dood-extractor'))
+    implementation(project(':lib:streamwish-extractor'))
+}
