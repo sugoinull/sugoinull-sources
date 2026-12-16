@@ -20,20 +20,28 @@ Contas configuradas no `gh` (ambas logadas simultaneamente, sem deslogar a outra
 
 ---
 
-## 2. Regra Obrigatória Antes de Qualquer `git push` ou Comando `gh`
+## 2. Regra Obrigatória: `nullkalahar` SEMPRE como Conta Padrão
 
-### Antes de trabalhar/enviar no projeto SugoiNull:
+> **Regra de ouro:** a conta **`nullkalahar`** deve permanecer **sempre ativa** por padrão no servidor. Só ative `sugoinull` pelo tempo exato do comando/push e **volte imediatamente para `nullkalahar`** ao finalizar (inclusive em caso de erro, usando `trap`).
+
+### Fluxo obrigatório para qualquer `git push` ou comando `gh` no SugoiNull:
 ```bash
-# 1. Conferir qual conta está ativa
-gh auth status
-
-# 2. Garantir que 'sugoinull' está ativa
+# 1. Ativar temporariamente a conta sugoinull
 gh auth switch -u sugoinull
+
+# 2. Executar o push / comando gh no SugoiNull
+git push origin main
+
+# 3. Voltar IMEDIATAMENTE para a conta padrão nullkalahar
+gh auth switch -u nullkalahar
+gh auth status   # confirmar nullkalahar -> Active account: true
 ```
 
-### Ao voltar para outros projetos do servidor:
+### Em scripts/automação (garante retorno automático mesmo se der erro):
 ```bash
-gh auth switch -u nullkalahar
+gh auth switch -u sugoinull
+trap 'gh auth switch -u nullkalahar' EXIT
+# ... comandos git push / gh no SugoiNull ...
 ```
 
 ---
