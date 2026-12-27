@@ -15,15 +15,15 @@ import {
 
 const API_BASE = 'https://api.mangadex.org'
 const COVER_BASE = 'https://uploads.mangadex.org/covers'
-const DEFAULT_ICON = 'https://repo.sugoinull.space/icon/default.png'
+const DEFAULT_ICON = 'https://sugoinull.github.io/icon/default.png'
 const APP_USER_AGENT = 'SugoiNullPaperback/1.2'
 
 export const SugoiMangaInfo: SourceInfo = {
-    version: '1.2.0',
+    version: '1.2.1',
     name: 'Sugoi Manga (PT-BR)',
     icon: 'icon.png',
     author: 'SugoiNull (Argon)',
-    authorWebsite: 'https://repo.sugoinull.space',
+    authorWebsite: 'https://sugoinull.github.io',
     description: 'Catálogo de mangás, manhwas e webtoons em português brasileiro via MangaDex.',
     contentRating: ContentRating.EVERYONE,
     websiteBaseURL: 'https://mangadex.org',
@@ -237,13 +237,15 @@ export class SugoiManga extends Source {
     async getChapters(mangaId: string): Promise<Chapter[]> {
         try {
             const req = App.createRequest({
-                url: `${API_BASE}/manga/${mangaId}/feed?translatedLanguage[]=pt-br&order[chapter]=desc&limit=100`,
+                url: `${API_BASE}/manga/${mangaId}/feed?translatedLanguage[]=pt-br&includeExternalUrl=0&order[chapter]=desc&limit=100`,
                 method: 'GET',
                 headers: { 'user-agent': APP_USER_AGENT }
             })
             const res = await this.requestManager.schedule(req, 1)
             const json = typeof res.data === 'string' ? JSON.parse(res.data) : res.data
-            const data = Array.isArray(json?.data) ? json.data : []
+            const data = Array.isArray(json?.data)
+                ? json.data.filter((ch: any) => Number(ch.attributes?.pages || 0) > 0 && !ch.attributes?.externalUrl)
+                : []
             if (data.length > 0) {
                 return data.map((ch: any) => {
                     const chapNum = parseFloat(ch.attributes?.chapter) || 0

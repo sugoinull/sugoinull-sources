@@ -15,14 +15,14 @@ import {
 
 const DOMAIN = 'https://animefire.one'
 const API_URL = 'https://api.animefire.one'
-const DEFAULT_ICON = 'https://repo.sugoinull.space/icon/default.png'
+const DEFAULT_ICON = 'https://sugoinull.github.io/icon/default.png'
 
 export const AnimeFireInfo: SourceInfo = {
-    version: '1.1.0',
+    version: '1.1.1',
     name: 'Anime Fire (SugoiNull)',
     icon: 'icon.png',
     author: 'SugoiNull (Argon)',
-    authorWebsite: 'https://repo.sugoinull.space',
+    authorWebsite: 'https://sugoinull.github.io',
     description: 'Catálogo de animes e episódios sincronizado com o portal Anime Fire via API.',
     contentRating: ContentRating.EVERYONE,
     websiteBaseURL: DOMAIN,

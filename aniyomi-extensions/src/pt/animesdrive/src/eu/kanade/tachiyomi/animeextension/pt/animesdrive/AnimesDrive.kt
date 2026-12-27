@@ -58,7 +58,7 @@ class AnimesDrive : DooPlay("pt-BR", "AnimesDrive - SugoiNull", "https://animesd
     override fun popularAnimeFromElement(element: Element): SAnime = animeFromElement(element)
 
     override fun popularAnimeNextPageSelector() =
-        "div.pagination a.next, div.pagination a:has(span.fa-chevron-right), div.pagination a[rel=next]"
+        "div.pagination a.arrow_pag, div.resppages a:has(span.fa-chevron-right), div.pagination a.next, div.pagination a:has(span.fa-chevron-right), div.pagination a[rel=next]"
 
     override fun latestUpdatesRequest(page: Int): Request {
         val url = if (page == 1) {

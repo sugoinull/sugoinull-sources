@@ -17,14 +17,14 @@ const DOMAIN = 'https://nhentai.net'
 const API_URL = 'https://nhentai.net/api/v2'
 const THUMB_SERVER = 'https://t.nhentai.net'
 const IMAGE_SERVER = 'https://i.nhentai.net'
-const DEFAULT_ICON = 'https://repo.sugoinull.space/icon/default.png'
+const DEFAULT_ICON = 'https://sugoinull.github.io/icon/default.png'
 
 export const NHentaiInfo: SourceInfo = {
-    version: '1.1.0',
+    version: '1.1.1',
     name: 'nHentai (SugoiNull)',
     icon: 'icon.png',
     author: 'SugoiNull (Argon)',
-    authorWebsite: 'https://repo.sugoinull.space',
+    authorWebsite: 'https://sugoinull.github.io',
     description: 'Extensão oficial do catálogo nHentai para Paperback iOS com leitura direta.',
     contentRating: ContentRating.ADULT,
     websiteBaseURL: DOMAIN,

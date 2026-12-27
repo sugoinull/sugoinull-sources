@@ -158,7 +158,16 @@ jobs:
         run: |
           set -euo pipefail
           npm install --no-audit --no-fund
-          GITHUB_REPOSITORY="sugoinull/sugoinull.github.io" npx paperback bundle
+          GITHUB_REPOSITORY="sugoinull/paperback" npx paperback bundle
+
+          # Corrigir Base URL e deep link do index.html gerado pelo paperback-cli
+          if [ -f bundles/index.html ]; then
+            sed -i \
+              -e 's|https://sugoinull\.github\.io/sugoinull\.github\.io|https://sugoinull.github.io/paperback|g' \
+              -e 's|https%3A%2F%2Fsugoinull\.github\.io%2Fsugoinull\.github\.io|https%3A%2F%2Fsugoinull.github.io%2Fpaperback|g' \
+              -e 's|displayName=undefined|displayName=SugoiNull%20iOS|g' \
+              bundles/index.html
+          fi
 
           mkdir -p bundles/sources
           for src_dir in bundles/*/; do
